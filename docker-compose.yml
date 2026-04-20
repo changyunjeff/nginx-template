@@ -1,0 +1,15 @@
+services:
+  nginx:
+    image: nginx:latest
+    container_name: nginx-gateway
+    ports:
+      - "8080:80"
+    volumes:
+      # 主配置
+      - ./nginx/conf.d/default.conf:/etc/nginx/nginx.conf:ro
+      # 子配置
+      - ./nginx/extra_conf:/etc/nginx/extra_conf:ro
+      # HTML 目录
+      - ./nginx/html:/usr/share/nginx/html:ro
+      # 资源目录
+      - /mnt/c/Users/chang/ftp/resources:/var/www/resources:ro

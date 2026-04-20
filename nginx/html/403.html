@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>403 — Forbidden</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #09080f;
+      --panel:    #0e0c18;
+      --border:   #1c1830;
+      --violet:   #a259ff;
+      --violet2:  #6e3fc7;
+      --pink:     #e040fb;
+      --text:     #ccc8dc;
+      --muted:    #453a60;
+      --mono:     'Space Mono', monospace;
+      --sans:     'Syne', sans-serif;
+    }
+
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--mono); overflow: hidden; }
+
+    /* Dot grid */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: radial-gradient(circle, #1c1830 1px, transparent 1px);
+      background-size: 28px 28px;
+      opacity: .5;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Violet ambient glow */
+    body::after {
+      content: '';
+      position: fixed;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(162,89,255,.07) 0%, transparent 65%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+      animation: breathe 6s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%,100% { opacity: .55; transform: translate(-50%,-50%) scale(1); }
+      50%      { opacity: 1;   transform: translate(-50%,-52%) scale(1.1); }
+    }
+
+    /* Status bar */
+    .statusbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; gap: 1rem;
+      padding: .6rem 2rem;
+      background: rgba(14,12,24,.9);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      font-size: .7rem; color: var(--muted);
+      z-index: 10;
+    }
+    .statusbar .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--violet);
+      box-shadow: 0 0 10px var(--violet);
+      animation: pulse-dot 2.8s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; box-shadow: 0 0 10px var(--violet); }
+      50%      { opacity: .3; box-shadow: 0 0 4px var(--violet); }
+    }
+    .statusbar .sep { margin-left: auto; }
+
+    /* Layout */
+    .stage {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      height: 100vh; padding: 2rem;
+    }
+
+    /* Card */
+    .card {
+      width: 100%; max-width: 580px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 2px; overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,.65), 0 0 0 1px rgba(162,89,255,.05);
+      animation: rise .7s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Title bar */
+    .titlebar {
+      display: flex; align-items: center; gap: .5rem;
+      padding: .6rem 1rem;
+      background: #0b0914;
+      border-bottom: 1px solid var(--border);
+    }
+    .tbtn { width: 11px; height: 11px; border-radius: 50%; }
+    .tbtn.r { background: #ff5f57; }
+    .tbtn.y { background: #febc2e; }
+    .tbtn.g { background: #28c840; }
+    .titlebar span { margin: 0 auto; font-size: .68rem; color: var(--muted); letter-spacing: .08em; }
+
+    .body { padding: 2.4rem 2.8rem 2.8rem; }
+
+    /* Hero: lock icon + 403 */
+    .hero {
+      display: flex; align-items: center; gap: 1.8rem;
+      margin-bottom: 1.6rem;
+      animation: rise .7s .08s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    /* Animated lock */
+    .lock-wrap {
+      flex-shrink: 0;
+      width: 72px; height: 72px;
+      position: relative;
+    }
+    .lock-svg {
+      width: 100%; height: 100%;
+      filter: drop-shadow(0 0 14px rgba(162,89,255,.5));
+      animation: lock-glow 3s ease-in-out infinite;
+    }
+    @keyframes lock-glow {
+      0%,100% { filter: drop-shadow(0 0 10px rgba(162,89,255,.4)); }
+      50%      { filter: drop-shadow(0 0 22px rgba(162,89,255,.8)); }
+    }
+    /* Shackle animates closed on load */
+    .lock-shackle {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      animation: close-lock .9s .3s cubic-bezier(.16,1,.3,1) forwards;
+    }
+    @keyframes close-lock {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .hero-text {}
+    .label {
+      font-size: .62rem; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--violet);
+      margin-bottom: .5rem;
+    }
+    .code-403 {
+      font-family: var(--sans);
+      font-size: 4.5rem; font-weight: 800; line-height: 1;
+      letter-spacing: -.04em;
+      background: linear-gradient(130deg, var(--violet) 0%, var(--pink) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .subtitle {
+      font-family: var(--sans);
+      font-size: 1rem; font-weight: 600;
+      color: #c0b0d8; margin-top: .25rem;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, var(--violet) 0%, var(--pink) 40%, transparent 100%);
+      margin-bottom: 1.6rem;
+      animation: widen .85s .2s cubic-bezier(.16,1,.3,1) both;
+      transform-origin: left;
+    }
+    @keyframes widen {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+
+    p {
+      font-size: .81rem; line-height: 1.85;
+      color: var(--text); opacity: .7; margin-bottom: .5rem;
+      animation: rise .7s .28s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    /* Access log */
+    .access-log {
+      margin-top: 1.2rem;
+      background: #0a0812;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--violet);
+      border-radius: 2px;
+      padding: 1rem 1.2rem;
+      font-size: .71rem; line-height: 2;
+      color: var(--muted);
+      animation: rise .7s .38s cubic-bezier(.16,1,.3,1) both;
+    }
+    .access-log .ln  { color: #2a1f42; user-select: none; margin-right: .6rem; }
+    .access-log .hi  { color: var(--violet); }
+    .access-log .dim { color: #2e2648; }
+    .access-log .warn { color: var(--pink); }
+
+    /* Shield grid */
+    .shield-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: .7rem; margin-top: 1.4rem;
+      animation: rise .7s .46s cubic-bezier(.16,1,.3,1) both;
+    }
+    .cell {
+      background: #0a0812;
+      border: 1px solid var(--border);
+      border-radius: 2px; padding: .8rem 1rem;
+      transition: border-color .2s;
+    }
+    .cell:hover { border-color: var(--violet); }
+    .cell .k {
+      font-size: .6rem; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: .3rem;
+    }
+    .cell .v { font-size: .8rem; color: var(--violet); }
+
+    /* Actions */
+    .actions {
+      margin-top: 1.6rem; display: flex; gap: .8rem;
+      animation: rise .7s .54s cubic-bezier(.16,1,.3,1) both;
+    }
+    .btn-go {
+      display: inline-flex; align-items: center; gap: .45rem;
+      padding: .58rem 1.3rem; border-radius: 2px;
+      font-family: var(--mono); font-size: .74rem; letter-spacing: .07em;
+      cursor: pointer; text-decoration: none;
+      transition: background .2s, color .2s, box-shadow .2s, border-color .2s;
+    }
+    .btn-primary {
+      background: var(--violet); color: #09080f;
+      border: 1px solid var(--violet);
+    }
+    .btn-primary:hover {
+      background: var(--pink); border-color: var(--pink);
+      box-shadow: 0 0 22px rgba(162,89,255,.4);
+    }
+    .btn-secondary {
+      background: transparent; color: var(--violet);
+      border: 1px solid rgba(162,89,255,.35);
+    }
+    .btn-secondary:hover {
+      border-color: var(--violet);
+      box-shadow: 0 0 14px rgba(162,89,255,.2);
+    }
+
+    footer {
+      margin-top: .9rem;
+      font-size: .62rem; color: var(--muted);
+      text-align: center; letter-spacing: .04em;
+      animation: rise .7s .62s cubic-bezier(.16,1,.3,1) both;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="statusbar">
+    <div class="dot"></div>
+    <span>nginx / 403</span>
+    <span class="sep"></span>
+    <span id="ts"></span>
+  </div>
+
+  <div class="stage">
+    <div class="card">
+      <div class="titlebar">
+        <div class="tbtn r"></div>
+        <div class="tbtn y"></div>
+        <div class="tbtn g"></div>
+        <span>nginx — access denied</span>
+      </div>
+      <div class="body">
+
+        <div class="hero">
+          <!-- Animated SVG lock -->
+          <div class="lock-wrap">
+            <svg class="lock-svg" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Shackle (arc) -->
+              <path class="lock-shackle"
+                d="M22 32 V22 C22 12.6 49.4 12.6 49.4 22 V32"
+                stroke="url(#sv)" stroke-width="5.5"
+                stroke-linecap="round" fill="none"/>
+              <!-- Body -->
+              <rect x="14" y="31" width="43" height="30" rx="4"
+                fill="url(#bv)" opacity=".9"/>
+              <!-- Keyhole -->
+              <circle cx="35.5" cy="44.5" r="5" fill="#09080f"/>
+              <rect x="33" y="47" width="5" height="8" rx="2" fill="#09080f"/>
+              <!-- Shine -->
+              <rect x="18" y="35" width="10" height="3" rx="1.5"
+                fill="white" opacity=".07"/>
+              <defs>
+                <linearGradient id="sv" x1="22" y1="12" x2="50" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#a259ff"/>
+                  <stop offset="100%" stop-color="#e040fb"/>
+                </linearGradient>
+                <linearGradient id="bv" x1="14" y1="31" x2="57" y2="61" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#6e3fc7"/>
+                  <stop offset="100%" stop-color="#a259ff"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <div class="hero-text">
+            <div class="label">■ access denied</div>
+            <div class="code-403">403</div>
+            <div class="subtitle">Forbidden</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <p>You do not have permission to access this resource. The server understood the request but refuses to authorize it.</p>
+        <p style="font-size:.73rem; opacity:.45;">If you believe this is an error, contact the site administrator or verify your credentials.</p>
+
+        <div class="access-log">
+          <div><span class="ln">01</span><span class="hi">[<span id="tslog">--</span>]</span> <span class="warn">403</span> <span class="dim">GET</span> <span id="req-path">/forbidden</span></div>
+          <div><span class="ln">02</span><span class="dim">client:</span> <span id="client-ip">—</span></div>
+          <div><span class="ln">03</span>directory index of <span id="req-dir">/</span> is forbidden</div>
+          <div><span class="ln">04</span><span class="warn">access forbidden by rule</span></div>
+        </div>
+
+        <div class="shield-grid">
+          <div class="cell">
+            <div class="k">HTTP Status</div>
+            <div class="v">403 Forbidden</div>
+          </div>
+          <div class="cell">
+            <div class="k">Auth Required</div>
+            <div class="v" id="auth-cell">—</div>
+          </div>
+          <div class="cell">
+            <div class="k">Resource</div>
+            <div class="v" id="res-cell">/</div>
+          </div>
+          <div class="cell">
+            <div class="k">Server</div>
+            <div class="v">nginx</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <a class="btn-go btn-primary" href="/">Go Home</a>
+          <a class="btn-go btn-secondary" href="javascript:history.back()">← Go Back</a>
+        </div>
+
+      </div>
+    </div>
+    <footer>nginx.org &nbsp;·&nbsp; HTTP 403 — You are not authorized to view this page.</footer>
+  </div>
+
+  <script>
+    function tick(){
+      const iso = new Date().toISOString().replace('T',' ').slice(0,19) + ' UTC';
+      document.getElementById('ts').textContent = iso;
+      document.getElementById('tslog').textContent = iso;
+    }
+    tick(); setInterval(tick, 1000);
+
+    const path = location.pathname + location.search;
+    const display = path === '/403.html' ? '/forbidden' : path;
+    document.getElementById('req-path').textContent = display;
+    document.getElementById('req-dir').textContent = display;
+    document.getElementById('res-cell').textContent = display;
+    document.getElementById('auth-cell').textContent =
+      location.protocol === 'https:' ? 'TLS / Token' : 'Credentials';
+  </script>
+</body>
+</html>
